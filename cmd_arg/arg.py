@@ -15,9 +15,12 @@ import config
 from tools.utils import str2bool
 
 
-async def parse_cmd():
+async def parse_cmd() -> argparse.Namespace:
     # 读取command arg
-    parser = argparse.ArgumentParser(description='Media crawler program.')
+    parser = argparse.ArgumentParser(description='Process social media data')
+    parser.add_argument("--action", choices=["scrape", "analyze"], required=True,
+                        help="Action to perform: scrape new data or analyze existing data")
+    parser.add_argument("--file", type=str, help="JSON file to analyze")
     parser.add_argument('--platform', type=str, help='Media platform select (xhs | dy | ks | bili | wb | tieba | zhihu)',
                         choices=["xhs", "dy", "ks", "bili", "wb", "tieba", "zhihu"], default=config.PLATFORM)
     parser.add_argument('--lt', type=str, help='Login type (qrcode | phone | cookie)',
@@ -36,6 +39,10 @@ async def parse_cmd():
                         help='where to save the data (csv or db or json)', choices=['csv', 'db', 'json'], default=config.SAVE_DATA_OPTION)
     parser.add_argument('--cookies', type=str,
                         help='cookies used for cookie login type', default=config.COOKIES)
+    # xhs specific args
+
+    parser.add_argument('--analyze', type=str, choices=["note", "creator", "topic", "tag"], default=config.ANALYZE_TYPE,
+                        help='analyze type for xhs, default is tag')
 
     args = parser.parse_args()
 
@@ -49,3 +56,6 @@ async def parse_cmd():
     config.ENABLE_GET_SUB_COMMENTS = args.get_sub_comment
     config.SAVE_DATA_OPTION = args.save_data_option
     config.COOKIES = args.cookies
+    config.ANALYZE_TYPE = args.analyze
+
+    return args
